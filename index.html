@@ -158,8 +158,8 @@
 
     <div class="slider-row">
       <span>민감도</span>
-      <input id="sensSlider" type="range" min="1" max="10" value="6">
-      <span id="sensVal" style="text-align:right;color:var(--text);font-weight:700;">6</span>
+      <input id="sensSlider" type="range" min="1" max="10" value="3">
+      <span id="sensVal" style="text-align:right;color:var(--text);font-weight:700;">3</span>
     </div>
 
     <div class="btn-row">
@@ -335,10 +335,11 @@
 
     const avgS = sumS / (sw * sh);
     const sens = Number(sensSlider.value);
-    const glintMinL = 0.89 - sens * 0.022;
-    const glintDelta = 0.23 - sens * 0.013;
-    const colorMinS = Math.max(0.28, 0.56 - sens * 0.026);
-    const colorDelta = 0.21 - sens * 0.012;
+    // Stricter light/glint detection (cut roughly in half to suppress ambient glare)
+    const glintMinL = 0.95 - sens * 0.011;
+    const glintDelta = 0.34 - sens * 0.011;
+    const colorMinS = Math.max(0.32, 0.62 - sens * 0.020);
+    const colorDelta = 0.26 - sens * 0.010;
 
     const scored = [];
     for (let y = 2; y < sh - 2; y++) {
