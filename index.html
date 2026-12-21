@@ -4,11 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0B0D10">
-<title>원석·금속 필드 스캐너 v2</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="돌찾기 KR">
+<title>돌찾기 KR v3 · 한국형 원석·금속 탐사</title>
 <style>
   :root {
     --bg: #0B0D10;
-    --panel: rgba(16, 19, 25, 0.94);
+    --panel: rgba(15, 18, 25, 0.96);
     --card: rgba(255, 255, 255, 0.06);
     --line: rgba(255, 255, 255, 0.14);
     --text: #F5F7FA;
@@ -17,16 +19,14 @@
     --ok: #34D399;
     --warn: #FB923C;
     --bad: #F87171;
+    --blue: #60A5FA;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
-    margin: 0; padding: 0;
-    width: 100%; height: 100%;
-    background: var(--bg);
-    color: var(--text);
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: var(--bg); color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Pretendard", system-ui, sans-serif;
-    overflow: hidden;
-    user-select: none;
+    overflow: hidden; user-select: none;
   }
   .app { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; }
   .stage { position: relative; flex: 1; width: 100%; overflow: hidden; background: #000; }
@@ -36,101 +36,102 @@
   .topbar {
     position: absolute; top: 0; left: 0; right: 0;
     padding: calc(10px + env(safe-area-inset-top)) 12px 10px;
-    background: linear-gradient(to bottom, rgba(0,0,0,0.78), transparent);
+    background: linear-gradient(to bottom, rgba(0,0,0,0.82), transparent);
     display: flex; align-items: center; justify-content: space-between; gap: 8px; z-index: 12;
   }
-  .title-wrap { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-  .title-badge { font-size: 14.5px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
-  .sub-badge { font-size: 10.5px; color: rgba(255,255,255,0.72); }
-  .pill-group { display: flex; align-items: center; gap: 6px; }
+  .title-badge { font-size: 14.5px; font-weight: 800; letter-spacing: -0.02em; }
+  .sub-badge { font-size: 10.5px; color: #FDE047; font-weight: 600; }
+  .pill-group { display: flex; align-items: center; gap: 5px; }
   .status-pill {
-    font-size: 11.5px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
-    background: rgba(0,0,0,0.62); border: 1px solid var(--line); color: var(--text); white-space: nowrap;
+    font-size: 11px; font-weight: 700; padding: 5px 9px; border-radius: 999px;
+    background: rgba(0,0,0,0.65); border: 1px solid var(--line); white-space: nowrap;
   }
-  .light-pill {
-    font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 999px;
-    display: none; white-space: nowrap;
-  }
-  .light-pill.show { display: inline-flex; align-items: center; }
+  .light-pill { font-size: 10.5px; font-weight: 700; padding: 4px 8px; border-radius: 999px; display: none; white-space: nowrap; }
+  .light-pill.show { display: inline-flex; }
   .light-pill.dark { background: rgba(251,146,60,0.22); border: 1px solid rgba(251,146,60,0.5); color: #FED7AA; }
   .light-pill.bright { background: rgba(248,113,113,0.22); border: 1px solid rgba(248,113,113,0.5); color: #FECACA; }
 
-  /* Center Macro Guide Frame */
   .guide-frame {
-    position: absolute; left: 50%; top: 44%;
-    width: min(62vw, 240px); height: min(62vw, 240px);
-    transform: translate(-50%, -50%);
-    pointer-events: none; z-index: 8;
-    transition: opacity 0.2s ease;
+    position: absolute; left: 50%; top: 43%;
+    width: min(60vw, 232px); height: min(60vw, 232px);
+    transform: translate(-50%, -50%); pointer-events: none; z-index: 8; transition: opacity 0.2s;
   }
   .guide-frame.hidden { opacity: 0; }
-  .corner {
-    position: absolute; width: 26px; height: 26px;
-    border: 3px solid rgba(255,255,255,0.78);
-    filter: drop-shadow(0 1px 4px rgba(0,0,0,0.65));
-  }
-  .corner.tl { top: 0; left: 0; border-right: 0; border-bottom: 0; border-top-left-radius: 12px; }
-  .corner.tr { top: 0; right: 0; border-left: 0; border-bottom: 0; border-top-right-radius: 12px; }
-  .corner.bl { bottom: 0; left: 0; border-right: 0; border-top: 0; border-bottom-left-radius: 12px; }
-  .corner.br { bottom: 0; right: 0; border-left: 0; border-top: 0; border-bottom-right-radius: 12px; }
+  .corner { position: absolute; width: 24px; height: 24px; border: 3px solid rgba(255,255,255,0.82); filter: drop-shadow(0 1px 4px rgba(0,0,0,0.7)); }
+  .corner.tl { top: 0; left: 0; border-right: 0; border-bottom: 0; border-top-left-radius: 11px; }
+  .corner.tr { top: 0; right: 0; border-left: 0; border-bottom: 0; border-top-right-radius: 11px; }
+  .corner.bl { bottom: 0; left: 0; border-right: 0; border-top: 0; border-bottom-left-radius: 11px; }
+  .corner.br { bottom: 0; right: 0; border-left: 0; border-top: 0; border-bottom-right-radius: 11px; }
   .guide-hint {
-    position: absolute; left: 50%; bottom: -26px; transform: translateX(-50%);
-    font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.9);
-    background: rgba(0,0,0,0.58); padding: 3px 9px; border-radius: 999px; white-space: nowrap;
+    position: absolute; left: 50%; bottom: -25px; transform: translateX(-50%);
+    font-size: 11px; font-weight: 600; color: #fff; background: rgba(0,0,0,0.62);
+    padding: 3px 9px; border-radius: 999px; white-space: nowrap;
   }
 
-  /* Top-3 Comparison HUD */
   .hud-card {
     position: absolute; left: 10px; right: 10px; bottom: 10px;
-    background: rgba(12, 15, 22, 0.88); border: 1px solid var(--line);
+    background: rgba(11, 14, 21, 0.90); border: 1px solid var(--line);
     border-radius: 15px; padding: 10px 12px; z-index: 12;
     backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
     display: none; font-size: 12px; line-height: 1.35;
   }
   .hud-card.show { display: block; }
   .hud-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
-  .hud-head-title { font-size: 12px; font-weight: 800; color: var(--text); }
+  .hud-head-title { font-size: 12px; font-weight: 800; }
   .hud-action {
     font-size: 11px; font-weight: 700; color: var(--accent);
-    background: rgba(250,204,21,0.14); border: 1px solid rgba(250,204,21,0.35);
-    padding: 3px 8px; border-radius: 999px; cursor: pointer;
+    background: rgba(250,204,21,0.14); border: 1px solid rgba(250,204,21,0.4);
+    padding: 3px 9px; border-radius: 999px; cursor: pointer;
   }
   .cand-list { display: flex; flex-direction: column; gap: 5px; }
-  .cand-row { display: grid; grid-template-columns: 88px 1fr 38px; align-items: center; gap: 8px; }
+  .cand-row { display: grid; grid-template-columns: 92px 1fr 36px; align-items: center; gap: 8px; }
   .cand-name { font-weight: 700; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .bar-bg { height: 7px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; }
-  .bar-fill { height: 100%; border-radius: 999px; transition: width 0.16s ease; }
+  .bar-fill { height: 100%; border-radius: 999px; }
   .cand-pct { text-align: right; font-weight: 800; font-size: 11.5px; }
-  .hud-tip { color: var(--muted); font-size: 11.5px; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.08); }
+  .hud-tell {
+    margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.09);
+    font-size: 11.5px; color: #E2E8F0;
+  }
+  .hud-tell b { color: #FDE047; }
 
   /* Start Screen */
   .start-screen {
     position: absolute; inset: 0; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; padding: 24px; text-align: center; gap: 13px;
-    background: radial-gradient(circle at 50% 34%, #1A2438 0%, #0B0D10 72%); z-index: 25;
+    align-items: center; justify-content: center; padding: 22px; text-align: center; gap: 12px;
+    background: radial-gradient(circle at 50% 30%, #19243A 0%, #0B0D10 74%); z-index: 25;
   }
   .start-screen.hidden { display: none; }
-  .start-screen h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
-  .start-screen p { margin: 0; max-width: 320px; font-size: 13.5px; line-height: 1.55; color: var(--muted); }
-  .v2-tags { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; max-width: 320px; }
-  .v2-tag {
-    font-size: 11.5px; font-weight: 600; padding: 5px 10px; border-radius: 999px;
-    background: rgba(255,255,255,0.08); border: 1px solid var(--line); color: #E2E8F0;
+  .honest-pill {
+    font-size: 11px; font-weight: 700; padding: 5px 11px; border-radius: 999px;
+    background: rgba(52,211,153,0.16); border: 1px solid rgba(52,211,153,0.45); color: #A7F3D0;
   }
+  .start-screen h1 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.025em; }
+  .start-screen p { margin: 0; max-width: 325px; font-size: 13.5px; line-height: 1.55; color: var(--muted); }
+  .v3-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px;
+    width: 100%; max-width: 320px; text-align: left;
+  }
+  .v3-box {
+    padding: 9px 10px; border-radius: 12px; background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.10);
+  }
+  .v3-box strong { display: block; font-size: 12px; color: #F8FAFC; }
+  .v3-box span { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
   .err-box {
     max-width: 330px; padding: 11px 14px; border-radius: 12px;
     background: rgba(239,68,68,0.16); border: 1px solid rgba(239,68,68,0.45);
     color: #FECACA; font-size: 12.5px; line-height: 1.5; display: none;
   }
+  .start-btns { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 280px; }
 
   /* Bottom Controls */
   .controls {
-    background: var(--panel); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-    border-top: 1px solid var(--line);
-    padding: 9px 12px calc(12px + env(safe-area-inset-bottom));
+    background: var(--panel); border-top: 1px solid var(--line);
+    padding: 9px 11px calc(12px + env(safe-area-inset-bottom));
     display: flex; flex-direction: column; gap: 8px; z-index: 15;
   }
-  .chip-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 1px; scrollbar-width: none; }
+  .chip-row { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
   .chip-row::-webkit-scrollbar { display: none; }
   .chip {
     appearance: none; border: 1px solid var(--line); background: rgba(255,255,255,0.06);
@@ -138,112 +139,95 @@
     padding: 7px 11px; border-radius: 999px; white-space: nowrap; cursor: pointer;
   }
   .chip.active { background: #FFFFFF; color: #0B0D10; border-color: #FFFFFF; }
-  .slider-row {
-    display: grid; grid-template-columns: 42px 1fr 24px;
-    align-items: center; gap: 9px; font-size: 12px; color: var(--muted);
-  }
-  input[type="range"] {
-    appearance: none; width: 100%; height: 6px; border-radius: 999px;
-    background: rgba(255,255,255,0.18); outline: none;
-  }
-  input[type="range"]::-webkit-slider-thumb {
-    appearance: none; width: 19px; height: 19px; border-radius: 50%; background: #FFFFFF;
-  }
+  .slider-row { display: grid; grid-template-columns: 42px 1fr 24px; align-items: center; gap: 9px; font-size: 12px; color: var(--muted); }
+  input[type="range"] { appearance: none; width: 100%; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.18); outline: none; }
+  input[type="range"]::-webkit-slider-thumb { appearance: none; width: 19px; height: 19px; border-radius: 50%; background: #FFFFFF; }
   .btn-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .btn {
     appearance: none; border: 0; border-radius: 12px; padding: 10px 6px; min-height: 44px;
-    font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    font: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
     display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-    background: rgba(255,255,255,0.1); color: var(--text); white-space: nowrap;
+    background: rgba(255,255,255,0.10); color: var(--text); white-space: nowrap;
   }
   .btn-primary { background: #FFFFFF; color: #0B0D10; }
   .btn-gold { background: #FACC15; color: #0B0D10; }
-  .btn-start { width: 100%; max-width: 260px; border-radius: 999px; min-height: 50px; font-size: 15px; }
-  .badge-count {
-    font-size: 10.5px; padding: 1px 6px; border-radius: 999px;
-    background: rgba(250,204,21,0.25); color: #FDE047; font-weight: 800;
-  }
+  .badge-count { font-size: 10.5px; padding: 1px 5px; border-radius: 999px; background: rgba(250,204,21,0.28); color: #FDE047; font-weight: 800; }
   .note { font-size: 11px; color: var(--muted); line-height: 1.4; text-align: center; }
 
   /* Modals */
   .modal-bg {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.72); z-index: 40;
+    position: fixed; inset: 0; background: rgba(0,0,0,0.74); z-index: 40;
     display: none; align-items: flex-end; justify-content: center;
-    padding: 14px 12px calc(14px + env(safe-area-inset-bottom));
+    padding: 12px 10px calc(12px + env(safe-area-inset-bottom));
   }
   .modal-bg.open { display: flex; }
   .modal {
-    width: 100%; max-width: 500px; max-height: 84vh; overflow-y: auto;
-    background: #151922; border: 1px solid var(--line); border-radius: 20px;
-    padding: 16px; display: flex; flex-direction: column; gap: 11px;
+    width: 100%; max-width: 520px; max-height: 87vh; overflow-y: auto;
+    background: #141821; border: 1px solid var(--line); border-radius: 20px;
+    padding: 15px; display: flex; flex-direction: column; gap: 10px;
   }
-  .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .modal-head h2 { margin: 0; font-size: 17px; }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; position: sticky; top: 0; background: #141821; padding-bottom: 4px; z-index: 2; }
+  .modal-head h2 { margin: 0; font-size: 16.5px; }
   .tab-bar { display: flex; gap: 6px; }
   .tab-btn {
-    flex: 1; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line);
-    background: var(--card); color: var(--muted); font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    flex: 1; padding: 8px 6px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--card); color: var(--muted); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
   }
   .tab-btn.active { background: #FFFFFF; color: #0B0D10; border-color: #FFFFFF; }
-  .spec-item {
-    display: flex; gap: 10px; padding: 10px 12px; border-radius: 12px;
-    background: var(--card); align-items: flex-start;
-  }
-  .swatch { width: 18px; height: 18px; border-radius: 50%; flex: 0 0 auto; margin-top: 2px; border: 1px solid rgba(255,255,255,0.4); }
-  .spec-name { font-size: 13.5px; font-weight: 700; }
-  .spec-meta { font-size: 11px; color: var(--accent); font-weight: 600; margin-top: 1px; }
-  .spec-desc { font-size: 12px; color: var(--muted); line-height: 1.45; margin-top: 3px; }
-
-  /* Field Test Checklist */
-  .check-item {
-    display: flex; gap: 10px; align-items: flex-start;
-    padding: 10px 12px; border-radius: 12px; background: var(--card); cursor: pointer;
-  }
-  .check-item input { width: 18px; height: 18px; margin-top: 2px; accent-color: #FACC15; flex: 0 0 auto; }
-  .check-title { font-size: 13px; font-weight: 700; }
-  .check-desc { font-size: 11.5px; color: var(--muted); line-height: 1.4; margin-top: 2px; }
-
-  /* Save Form */
-  .preview-img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); }
-  .field-label { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; display: block; }
-  textarea, input[type="text"] {
+  .search-input, textarea {
     width: 100%; border-radius: 11px; border: 1px solid var(--line);
     background: rgba(255,255,255,0.06); color: var(--text); font: inherit; font-size: 13px;
-    padding: 10px 11px; outline: none; resize: vertical;
+    padding: 9px 11px; outline: none;
   }
-  .gps-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); }
 
-  /* Logbook Items */
-  .log-empty { text-align: center; color: var(--muted); padding: 26px 12px; font-size: 13px; line-height: 1.5; }
-  .log-item {
-    display: flex; gap: 10px; padding: 10px; border-radius: 13px;
-    background: var(--card); border: 1px solid rgba(255,255,255,0.08);
+  /* Encyclopedia Card */
+  .spec-item {
+    display: flex; flex-direction: column; gap: 5px;
+    padding: 11px 12px; border-radius: 13px; background: var(--card); border: 1px solid rgba(255,255,255,0.07);
   }
-  .log-thumb { width: 68px; height: 68px; border-radius: 10px; object-fit: cover; flex: 0 0 auto; background: #000; }
+  .spec-top { display: flex; align-items: center; gap: 8px; }
+  .swatch { width: 16px; height: 16px; border-radius: 50%; flex: 0 0 auto; border: 1px solid rgba(255,255,255,0.4); }
+  .spec-name { font-size: 13.5px; font-weight: 800; }
+  .spec-grp { margin-left: auto; font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: rgba(255,255,255,0.09); color: #CBD5E1; }
+  .spec-meta { font-size: 11px; color: var(--accent); font-weight: 600; }
+  .spec-desc { font-size: 12px; color: #CBD5E1; line-height: 1.45; }
+  .spec-lookalike { font-size: 11.5px; color: #FED7AA; background: rgba(251,146,60,0.12); padding: 6px 8px; border-radius: 8px; line-height: 1.4; }
+  .spec-kr { font-size: 11px; color: #93C5FD; }
+
+  /* Offline Wizard */
+  .wiz-q { font-size: 12.5px; font-weight: 800; color: #F8FAFC; margin-bottom: 5px; }
+  .wiz-opts { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .wiz-chip {
+    font: inherit; font-size: 12px; font-weight: 600; padding: 7px 11px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--card); color: #E2E8F0; cursor: pointer;
+  }
+  .wiz-chip.active { background: var(--accent); color: #0B0D10; border-color: var(--accent); }
+  .wiz-res-head { font-size: 12px; font-weight: 700; color: var(--ok); margin: 4px 0 6px; }
+
+  /* Save & Logbook */
+  .preview-img { width: 100%; max-height: 210px; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); }
+  .gps-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); }
+  .log-empty { text-align: center; color: var(--muted); padding: 24px 10px; font-size: 13px; line-height: 1.5; }
+  .log-item { display: flex; gap: 10px; padding: 10px; border-radius: 13px; background: var(--card); border: 1px solid rgba(255,255,255,0.08); }
+  .log-thumb { width: 66px; height: 66px; border-radius: 10px; object-fit: cover; flex: 0 0 auto; background: #000; }
   .log-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
   .log-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
   .log-label { font-size: 13.5px; font-weight: 800; }
-  .log-date { font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .log-date { font-size: 10.5px; color: var(--muted); }
   .log-memo { font-size: 12px; color: #CBD5E1; word-break: break-word; }
   .log-gps { font-size: 11px; color: #93C5FD; }
   .log-actions { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 4px; align-items: center; }
-  .fb-btn {
-    font: inherit; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 999px;
-    border: 1px solid var(--line); background: rgba(255,255,255,0.05); color: var(--muted); cursor: pointer;
-  }
+  .fb-btn { font: inherit; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,0.05); color: var(--muted); cursor: pointer; }
   .fb-btn.sel-ok { background: rgba(52,211,153,0.2); border-color: var(--ok); color: #A7F3D0; }
   .fb-btn.sel-bad { background: rgba(248,113,113,0.2); border-color: var(--bad); color: #FECACA; }
   .fb-btn.sel-idk { background: rgba(250,204,21,0.2); border-color: var(--accent); color: #FEF08A; }
   .del-btn { margin-left: auto; font-size: 11px; color: #FCA5A5; background: none; border: 0; padding: 4px 6px; cursor: pointer; }
-  .stats-box {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
-    padding: 9px; border-radius: 12px; background: rgba(255,255,255,0.05); text-align: center;
-  }
+  .stats-box { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 9px; border-radius: 12px; background: rgba(255,255,255,0.05); text-align: center; }
   .stat-num { font-size: 16px; font-weight: 800; }
   .stat-lbl { font-size: 10.5px; color: var(--muted); }
   .toast {
-    position: fixed; left: 50%; top: calc(64px + env(safe-area-inset-top)); transform: translateX(-50%);
-    background: rgba(15,23,42,0.95); border: 1px solid rgba(250,204,21,0.5); color: #FEF08A;
+    position: fixed; left: 50%; top: calc(62px + env(safe-area-inset-top)); transform: translateX(-50%);
+    background: rgba(15,23,42,0.95); border: 1px solid rgba(250,204,21,0.55); color: #FEF08A;
     padding: 8px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
     z-index: 60; display: none; white-space: nowrap;
   }
@@ -257,48 +241,51 @@
     <canvas id="overlay"></canvas>
 
     <div class="topbar">
-      <div class="title-wrap">
-        <div class="title-badge">💎 원석·금속 필드 스캐너</div>
-        <div class="sub-badge">실사용 테스트 v2 · 도감 기록 지원</div>
+      <div>
+        <div class="title-badge">💎 돌찾기 KR</div>
+        <div class="sub-badge">v3 · 구독 낚시 ZERO · 한국 돌 특화</div>
       </div>
       <div class="pill-group">
-        <div class="light-pill" id="lightPill">조명 확인</div>
+        <div class="light-pill" id="lightPill">조명</div>
         <div class="status-pill" id="statusPill">대기 중</div>
       </div>
     </div>
 
     <div class="guide-frame" id="guideFrame">
-      <div class="corner tl"></div>
-      <div class="corner tr"></div>
-      <div class="corner bl"></div>
-      <div class="corner br"></div>
+      <div class="corner tl"></div><div class="corner tr"></div>
+      <div class="corner bl"></div><div class="corner br"></div>
       <div class="guide-hint">한 뼘 거리(15~25cm)로 중앙에 맞추기</div>
     </div>
 
     <div class="hud-card" id="hudCard">
       <div class="hud-head">
-        <span class="hud-head-title">상위 후보 비교 (Top 3)</span>
-        <button class="hud-action" id="openCheckBtn" type="button">현장 자가진단</button>
+        <span class="hud-head-title">상위 후보 Top 3 비교</span>
+        <button class="hud-action" id="openWizBtn" type="button">질문으로 좁히기</button>
       </div>
       <div class="cand-list" id="candList"></div>
-      <div class="hud-tip" id="hudTip">-</div>
+      <div class="hud-tell" id="hudTell">-</div>
     </div>
 
     <div class="start-screen" id="startScreen">
-      <div style="font-size:48px;">💎</div>
-      <h1>원석·금속 필드 스캐너 v2</h1>
-      <p>실사용 테스트용 버전이에요. 중앙 프레임에 돌·금속을 맞추면 <strong>상위 후보 3개</strong>를 비교하고, <strong>내 도감</strong>에 사진·위치·정확도 피드백까지 기록할 수 있어요.</p>
-      <div class="v2-tags">
-        <span class="v2-tag">접사 가이드</span>
-        <span class="v2-tag">Top 3 비교</span>
-        <span class="v2-tag">조명 경고</span>
-        <span class="v2-tag">자가진단</span>
-        <span class="v2-tag">내 도감 저장</span>
+      <div class="honest-pill">무료 체험 낚시·기습 자동결제 ZERO</div>
+      <div style="font-size:44px;margin:2px 0;">🪨</div>
+      <h1>돌찾기 KR v3</h1>
+      <p>한국의 하천·산·해변에서 자주 마주치는 돌과 금속을 <strong>실시간 스캔 + 오프라인 질문 판별 + 오탐 짝꿍 비교</strong>로 찾아요.</p>
+      <div class="v3-grid">
+        <div class="v3-box"><strong>🇰🇷 한국 12종 도감</strong><span>산출 환경·경도·검색</span></div>
+        <div class="v3-box"><strong>📶 오프라인 판별</strong><span>데이터 없이 4문항 찾기</span></div>
+        <div class="v3-box"><strong>⚡ 오탐 짝꿍 구별</strong><span>금 vs 황철석 즉시 팁</span></div>
+        <div class="v3-box"><strong>📒 내 채집 도감</strong><span>사진·GPS·정확도 기록</span></div>
       </div>
       <div class="err-box" id="errBox"></div>
-      <button class="btn btn-primary btn-start" id="startBtn" type="button">카메라 켜고 테스트 시작</button>
-      <button class="chip" id="startLogBtn" type="button" style="padding:8px 14px;">내 도감 열기</button>
-      <p class="note" style="max-width:305px;">안내: 본 도구는 현장 탐색·학습 보조용이며, 실제 진품·순도 감정은 전문 감정원에 의뢰하세요.</p>
+      <div class="start-btns">
+        <button class="btn btn-primary" id="startBtn" type="button" style="min-height:48px;border-radius:999px;font-size:15px;">카메라 켜고 스캔 시작</button>
+        <div style="display:flex;gap:7px;">
+          <button class="btn" id="startWizBtn" type="button" style="flex:1;border-radius:999px;">질문으로 찾기</button>
+          <button class="btn" id="startLogBtn" type="button" style="flex:1;border-radius:999px;">내 도감</button>
+        </div>
+      </div>
+      <p class="note" style="max-width:305px;">안내: 모든 기록은 내 기기에만 저장되며 외부 전송이 없어요. 정밀 진품 감정은 전문 감정원에 의뢰하세요.</p>
     </div>
   </div>
 
@@ -306,21 +293,19 @@
     <div class="chip-row">
       <button class="chip active" type="button" data-filter="all">전체</button>
       <button class="chip" type="button" data-filter="metal">금속만</button>
-      <button class="chip" type="button" data-filter="stone">돌·원석만</button>
+      <button class="chip" type="button" data-filter="stone">원석·돌만</button>
       <button class="chip active" type="button" id="frameBtn">가이드 ON</button>
-      <button class="chip" type="button" id="torchBtn">플래시 꺼짐</button>
+      <button class="chip" type="button" id="torchBtn">플래시</button>
     </div>
-
     <div class="slider-row">
       <span>민감도</span>
       <input id="sensSlider" type="range" min="1" max="10" value="3">
       <span id="sensVal" style="text-align:right;color:var(--text);font-weight:700;">3</span>
     </div>
-
     <div class="btn-row">
-      <button class="btn" id="guideBtn" type="button">도감/진단</button>
-      <button class="btn" id="logBtn" type="button">내 도감 <span class="badge-count" id="logCount">0</span></button>
-      <button class="btn" id="freezeBtn" type="button">정지</button>
+      <button class="btn" id="wizBtn" type="button">질문판별</button>
+      <button class="btn" id="guideBtn" type="button">한국도감</button>
+      <button class="btn" id="logBtn" type="button">내도감 <span class="badge-count" id="logCount">0</span></button>
       <button class="btn btn-gold" id="saveLogBtn" type="button">기록하기</button>
     </div>
   </div>
@@ -328,35 +313,63 @@
 
 <div class="toast" id="toast"></div>
 
-<!-- Specimen Guide & Self-Check Modal -->
-<div class="modal-bg" id="guideModal">
+<!-- Korean Encyclopedia & Offline Wizard Modal -->
+<div class="modal-bg" id="hubModal">
   <div class="modal">
     <div class="modal-head">
-      <h2>표본 도감 · 현장 자가진단</h2>
-      <button class="chip" id="closeGuideBtn" type="button" style="padding:6px 12px;">닫기</button>
+      <h2>한국형 원석·금속 도감 & 오프라인 판별</h2>
+      <button class="chip" id="closeHubBtn" type="button" style="padding:6px 12px;">닫기</button>
     </div>
     <div class="tab-bar">
-      <button class="tab-btn active" type="button" data-gtab="spec">표본 도감</button>
-      <button class="tab-btn" type="button" data-gtab="check">자가진단 체크</button>
+      <button class="tab-btn active" type="button" data-htab="dict">한국 12종 도감</button>
+      <button class="tab-btn" type="button" data-htab="wiz">오프라인 질문판별</button>
     </div>
 
-    <div id="gtab-spec" style="display:flex;flex-direction:column;gap:8px;">
-      <div class="spec-item"><span class="swatch" style="background:#FACC15;"></span><div><div class="spec-name">금 / 황동 (금속)</div><div class="spec-meta">모스 경도 2.5~3 (금) · 3~4 (황동) · 비중 19.3 (금)</div><div class="spec-desc">그늘에서도 부드러운 황금빛이에요. <b>황철석</b>은 각지고 부서지며 검은빛 줄무늬가 남아요.</div></div></div>
-      <div class="spec-item"><span class="swatch" style="background:#F8FAFC;"></span><div><div class="spec-name">은 / 백금 / 철 (금속)</div><div class="spec-meta">자석 반응 체크 필수 (철·니켈만 붙음)</div><div class="spec-desc">날카롭고 강한 무채색 반사가 특징. 물기·알루미늄 조각 반사와 자주 헷갈려요.</div></div></div>
-      <div class="spec-item"><span class="swatch" style="background:#EA580C;"></span><div><div class="spec-name">구리 / 청동 (금속)</div><div class="spec-meta">모스 경도 3 · 자석 비반응</div><div class="spec-desc">적갈~동색 광택. 오래된 것은 가장자리에 청록색 녹이 보여요.</div></div></div>
-      <div class="spec-item"><span class="swatch" style="background:#CBD5E1;"></span><div><div class="spec-name">석영 / 수정 (돌)</div><div class="spec-meta">모스 경도 7 (유리를 긁음)</div><div class="spec-desc">주변 돌보다 희고 반투명하며 빛을 비추면 가장자리가 은은하게 밝아져요.</div></div></div>
-      <div class="spec-item"><span class="swatch" style="background:#34D399;"></span><div><div class="spec-name">옥 / 사문석 / 녹색 돌 (돌)</div><div class="spec-meta">모스 경도 6~7 (연옥/경옥)</div><div class="spec-desc">매끈한 기름 광택과 반투명 녹색~암녹색 질감. 유리병 조각·이끼를 먼저 제외하세요.</div></div></div>
-      <div class="spec-item"><span class="swatch" style="background:#94A3B8;"></span><div><div class="spec-name">화강암 / 규암 / 운모 반점 (돌)</div><div class="spec-meta">야외 가장 흔한 반짝임 오탐 원인</div><div class="spec-desc">암석 표면의 결정 알갱이(운모·장석)가 점처럼 반짝일 수 있어요.</div></div></div>
+    <div id="htab-dict" style="display:flex;flex-direction:column;gap:8px;">
+      <input class="search-input" id="dictSearch" type="search" placeholder="예: 금, 황철석, 자수정, 옥, 경주, 하천…">
+      <div id="dictList" style="display:flex;flex-direction:column;gap:8px;"></div>
     </div>
 
-    <div id="gtab-check" style="display:none;flex-direction:column;gap:8px;">
-      <label class="check-item"><input type="checkbox" class="self-chk"><div><div class="check-title">1. 각도를 바꿔도 색과 광택이 유지되나요?</div><div class="check-desc">특정 각도에서만 반짝이면 물기·유리·운모 반사일 가능성이 커요.</div></div></label>
-      <label class="check-item"><input type="checkbox" class="self-chk"><div><div class="check-title">2. 자석에 붙지 않나요? (금·은·구리·원석)</div><div class="check-desc">자석에 강하게 붙으면 철·니켈·자철석 등 자성 광물이에요.</div></div></label>
-      <label class="check-item"><input type="checkbox" class="self-chk"><div><div class="check-title">3. 쇠못·칼끝에 쉽게 긁히지 않나요? (경도)</div><div class="check-desc">수정·옥(경도 6~7)은 쇠(5~5.5)로 잘 안 긁히고, 금은 오히려 무르게 눌려요.</div></div></label>
-      <label class="check-item"><input type="checkbox" class="self-chk"><div><div class="check-title">4. 거친 도자기 뒷면에 긋기(조흔) 해 보셨나요?</div><div class="check-desc">금은 노란빛, 황철석은 흑녹색, 적철석은 붉은 갈색 줄무늬가 나와요.</div></div></label>
-      <div class="note" id="checkResult">4가지를 체크해 오탐을 현장에서 먼저 걸러 보세요.</div>
+    <div id="htab-wiz" style="display:none;flex-direction:column;gap:4px;">
+      <div class="wiz-q">1. 가장 먼저 보이는 색상은?</div>
+      <div class="wiz-opts" data-wkey="color">
+        <button class="wiz-chip active" data-val="any" type="button">전체</button>
+        <button class="wiz-chip" data-val="yellow" type="button">황금/노랑</button>
+        <button class="wiz-chip" data-val="white" type="button">흰색/투명</button>
+        <button class="wiz-chip" data-val="green" type="button">녹색/청록</button>
+        <button class="wiz-chip" data-val="purple" type="button">보라</button>
+        <button class="wiz-chip" data-val="red" type="button">적갈/동색</button>
+        <button class="wiz-chip" data-val="dark" type="button">검정/회색</button>
+        <button class="wiz-chip" data-val="blue" type="button">파랑</button>
+      </div>
+
+      <div class="wiz-q">2. 자석에 붙나요?</div>
+      <div class="wiz-opts" data-wkey="mag">
+        <button class="wiz-chip active" data-val="any" type="button">모름/상관없음</button>
+        <button class="wiz-chip" data-val="no" type="button">안 붙음</button>
+        <button class="wiz-chip" data-val="yes" type="button">붙음</button>
+      </div>
+
+      <div class="wiz-q">3. 쇠못·칼끝에 긁히나요? (경도)</div>
+      <div class="wiz-opts" data-wkey="hard">
+        <button class="wiz-chip active" data-val="any" type="button">모름/상관없음</button>
+        <button class="wiz-chip" data-val="soft" type="button">쉽게 긁힘/눌림 (5 이하)</button>
+        <button class="wiz-chip" data-val="hard" type="button">안 긁힘 (6 이상)</button>
+      </div>
+
+      <div class="wiz-q">4. 광택 느낌은?</div>
+      <div class="wiz-opts" data-wkey="luster">
+        <button class="wiz-chip active" data-val="any" type="button">상관없음</button>
+        <button class="wiz-chip" data-val="metal" type="button">금속 광택</button>
+        <button class="wiz-chip" data-val="glass" type="button">유리/기름/반투명</button>
+        <button class="wiz-chip" data-val="rock" type="button">무광/반짝 점</button>
+      </div>
+
+      <div class="wiz-res-head" id="wizCount">조건에 맞는 후보 12종</div>
+      <div id="wizList" style="display:flex;flex-direction:column;gap:8px;"></div>
     </div>
-    <div class="note">본 분류는 표면 색·채도·광택 대비 기반 탐색 보조 도구이며, 정밀 감정은 전문 감정원에 의뢰하세요.</div>
+
+    <div class="note">데이터 없이 오프라인에서도 작동해요. 정식 진품 감정은 전문 감정원에 의뢰하세요.</div>
   </div>
 </div>
 
@@ -364,7 +377,7 @@
 <div class="modal-bg" id="saveModal">
   <div class="modal">
     <div class="modal-head">
-      <h2>내 도감에 발견 기록</h2>
+      <h2>내 채집 도감에 기록</h2>
       <button class="chip" id="closeSaveBtn" type="button" style="padding:6px 12px;">취소</button>
     </div>
     <img id="savePreview" class="preview-img" alt="스캔 미리보기">
@@ -372,17 +385,14 @@
       <strong id="saveCandidateText">-</strong>
       <span id="saveSimText" style="color:var(--accent);font-weight:800;">-</span>
     </div>
-    <div>
-      <label class="field-label" for="saveMemo">현장 메모 (어디서 봤는지, 질감·무게감 등)</label>
-      <textarea id="saveMemo" rows="2" placeholder="예: 계곡 바위 틈에서 발견, 손에 쥐었을 때 묵직함"></textarea>
-    </div>
+    <textarea id="saveMemo" rows="2" placeholder="메모 (예: 계곡 자갈밭, 묵직한 느낌, 자석 안 붙음)"></textarea>
     <div class="gps-row">
       <span id="gpsText">위치: 아직 기록 안 함 (선택)</span>
       <button class="chip" id="gpsBtn" type="button">현재 위치 넣기</button>
     </div>
-    <div style="display:flex;gap:8px;margin-top:4px;">
+    <div style="display:flex;gap:8px;">
       <button class="btn" id="downloadPngBtn" type="button" style="flex:1;">이미지 저장</button>
-      <button class="btn btn-gold" id="confirmSaveBtn" type="button" style="flex:1.4;">도감에 기록 완료</button>
+      <button class="btn btn-gold" id="confirmSaveBtn" type="button" style="flex:1.4;">도감 기록 완료</button>
     </div>
   </div>
 </div>
@@ -391,134 +401,216 @@
 <div class="modal-bg" id="logModal">
   <div class="modal">
     <div class="modal-head">
-      <h2>내 발견 도감 (테스트 기록)</h2>
+      <h2>내 채집 도감 (테스트 기록)</h2>
       <button class="chip" id="closeLogBtn" type="button" style="padding:6px 12px;">닫기</button>
     </div>
     <div class="stats-box">
       <div><div class="stat-num" id="statTotal">0</div><div class="stat-lbl">총 기록</div></div>
-      <div><div class="stat-num" id="statOk" style="color:var(--ok);">0</div><div class="stat-lbl">비슷함/맞음</div></div>
+      <div><div class="stat-num" id="statOk" style="color:var(--ok);">0</div><div class="stat-lbl">맞음</div></div>
       <div><div class="stat-num" id="statBad" style="color:var(--bad);">0</div><div class="stat-lbl">오탐</div></div>
     </div>
     <div id="logList" style="display:flex;flex-direction:column;gap:8px;"></div>
-    <button class="chip" id="exportLogBtn" type="button" style="align-self:center;padding:8px 14px;">테스트 기록 JSON 내보내기</button>
-    <div class="note">기록은 이 기기 브라우저(localStorage)에만 저장되며 외부 서버로 전송되지 않아요.</div>
+    <button class="chip" id="exportLogBtn" type="button" style="align-self:center;padding:8px 14px;">테스트 결과 JSON 내보내기</button>
+    <div class="note">기록은 이 기기 안에만 저장되며, 보내 주시면 분류 정확도 튜닝에 바로 반영할 수 있어요.</div>
   </div>
 </div>
 
 <script>
 (() => {
-  const LOG_KEY = 'gem_scanner_v2_logs';
+  const LOG_KEY = 'gem_scanner_v3_logs';
+
+  // Korean field-focused 12-species encyclopedia (with lookalike tells & domestic context)
+  const KR_DB = [
+    { id:'gold', name:'사금 / 금 / 황동', group:'metal', label:'금/황동', color:'#FACC15', colors:['yellow'], mag:'no', hard:'soft', luster:'metal',
+      mohs:'2.5~3 (금) · 3~4 (황동)', sg:'19.3 (금)', kr:'국내 흔한 환경: 옛 금광 주변 하천 모래층·자갈 틈',
+      desc:'그늘에서도 부드럽고 진한 황금빛이 유지돼요. 물에 흔들어도 가장 무겁게 바닥에 남아요.',
+      tell:'오탐 짝꿍(황철석): 각지고 쉽게 부서지며 도자기 뒷면에 흑녹색 줄이 남으면 황철석!' },
+    { id:'pyrite', name:'황철석 (바보금)', group:'metal', label:'황철석', color:'#EAB308', colors:['yellow'], mag:'no', hard:'hard', luster:'metal',
+      mohs:'6~6.5', sg:'5.0', kr:'국내 흔한 환경: 광산 폐석·변성암/퇴적암 틈',
+      desc:'금과 비슷하지만 입방체(각진) 결정이 뚜렷하고 쇠못보다 단단해요.',
+      tell:'금 구별 1초 팁: 망치로 살짝 치면 금은 찌그러지고, 황철석은 부서져요.' },
+    { id:'silver', name:'은 / 백금 / 철·스테인리스', group:'metal', label:'은/백금/철', color:'#F8FAFC', colors:['white','dark'], mag:'yes', hard:'hard', luster:'metal',
+      mohs:'2.5~4.5 (은/백금) · 4~6 (철)', sg:'10.5 (은)', kr:'국내 흔한 환경: 하천·해변 금속 파편, 광산 지대',
+      desc:'날카롭고 차가운 무채색 흰빛 반사가 특징. 물기·알루미늄 조각과 자주 헷갈려요.',
+      tell:'1초 체크: 자석에 붙으면 철·니켈·자철석! 안 붙고 무거우면 은·백금·납 등 확인.' },
+    { id:'copper', name:'구리 / 청동', group:'metal', label:'구리/청동', color:'#EA580C', colors:['red'], mag:'no', hard:'soft', luster:'metal',
+      mohs:'3', sg:'8.9', kr:'국내 흔한 환경: 오래된 금속 파편·동광석 주변',
+      desc:'따뜻한 적갈~동색 광택. 오래되면 표면에 청록색 녹(파티나)이 생겨요.',
+      tell:'오탐 짝꿍: 녹슨 철도 붉어 보여요. 자석에 안 붙는지 먼저 확인하세요.' },
+    { id:'quartz', name:'석영 / 백수정', group:'stone', label:'석영/수정 돌', color:'#CBD5E1', colors:['white'], mag:'no', hard:'hard', luster:'glass',
+      mohs:'7', sg:'2.65', kr:'국내 흔한 환경: 전국 산·계곡 화강암 지대(가장 흔함)',
+      desc:'주변 돌보다 희고 반투명하며 육각 기둥 결정이나 둥근 조약돌로 잘 보여요.',
+      tell:'구별 팁: 유리를 긁으면 석영/수정! 쉽게 긁히면 방해석·흰색 유리 조각 가능성.' },
+    { id:'amethyst', name:'자수정', group:'stone', label:'자수정', color:'#A855F7', colors:['purple'], mag:'no', hard:'hard', luster:'glass',
+      mohs:'7', sg:'2.65', kr:'국내 흔한 환경: 울주·언양 등 화강암 공동 지역',
+      desc:'투명한 보라색 육각 결정. 빛을 뒤에서 비추면 영롱한 보랏빛이 퍼져요.',
+      tell:'오탐 짝꿍: 보라색 염색 유리·플라스틱은 기포가 보이고 손에 잡으면 가벼워요.' },
+    { id:'jade', name:'옥 / 연옥 / 사문석', group:'stone', label:'옥/녹색 돌', color:'#34D399', colors:['green'], mag:'no', hard:'hard', luster:'glass',
+      mohs:'6~6.5 (옥) · 3~5 (사문석)', sg:'2.9~3.3', kr:'국내 흔한 환경: 춘천·강원 등 변성암·하천 자갈',
+      desc:'매끈한 기름 광택과 반투명한 녹색~암녹색 질감. 손으로 문지르면 차갑고 단단해요.',
+      tell:'오탐 짝꿍: 깨진 초록 소주병 유리나 이끼 낀 돌부터 먼저 제외하세요.' },
+    { id:'agate', name:'마노 / 옥수 (칼세도니)', group:'stone', label:'마노/옥수', color:'#FB923C', colors:['red','white'], mag:'no', hard:'hard', luster:'glass',
+      mohs:'6.5~7', sg:'2.6', kr:'국내 흔한 환경: 해변·하천 자갈밭, 화산암 지역',
+      desc:'동심원 줄무늬가 있거나 반투명한 밀랍 광택을 띠는 치밀한 석영질 원석이에요.',
+      tell:'1초 체크: 휴대폰 플래시를 밀착해 비췄을 때 가장자리가 은은히 투과돼요.' },
+    { id:'granite', name:'화강암 / 규암 / 운모 반점', group:'stone', label:'화강암/운모', color:'#94A3B8', colors:['white','dark'], mag:'no', hard:'hard', luster:'rock',
+      mohs:'6~7 (운모는 2~3)', sg:'2.6~2.7', kr:'국내 흔한 환경: 대한민국 산과 계곡 어디서나 가장 많음',
+      desc:'흑운모·장석·석영 알갱이가 섞여 점처럼 반짝이는 대표적인 야외 오탐 원인이에요.',
+      tell:'1초 체크: 얇은 비늘처럼 손톱으로 떨어지는 반짝임은 대부분 운모!' },
+    { id:'obsidian', name:'흑요석 / 현무암 / 슬래그', group:'stone', label:'흑요석/검은돌', color:'#64748B', colors:['dark'], mag:'no', hard:'hard', luster:'glass',
+      mohs:'5~5.5', sg:'2.4', kr:'국내 흔한 환경: 제주·철원 등 화산지대, 제철소 근처(슬래그)',
+      desc:'유리처럼 매끈하게 깨지는 검은 돌. 구멍이 송송 뚫린 건 현무암이에요.',
+      tell:'오탐 짝꿍: 둥근 기포가 많고 기이한 파란·초록빛이 도는 건 인공 슬래그(광재).' },
+    { id:'magnetite', name:'자철석 / 적철석', group:'metal', label:'자철석/철광', color:'#475569', colors:['dark','red'], mag:'yes', hard:'hard', luster:'metal',
+      mohs:'5.5~6.5', sg:'5.2', kr:'국내 흔한 환경: 강원·충북 광산 지대, 검은 사철 모래',
+      desc:'검고 무거운 금속성 돌. 자철석은 자석에 아주 강하게 달라붙어요.',
+      tell:'1초 체크: 도자기 뒷면에 그어 붉은 갈색 줄이면 적철석, 검은 줄이면 자철석.' },
+    { id:'azurite', name:'청금석 / 남동석 / 청색 광물', group:'stone', label:'청색 광물', color:'#60A5FA', colors:['blue'], mag:'no', hard:'soft', luster:'rock',
+      mohs:'3.5~5.5', sg:'2.7~3.8', kr:'국내 흔한 환경: 구리 광산 지대, 하천 인공 유리·타일',
+      desc:'선명한 파란빛 광물. 야외에서는 파란 유리병 조각이나 페인트 돌이 더 흔해요.',
+      tell:'1초 체크: 맑고 매끈한 곡면 + 기포는 거의 인공 유리 조각이에요.' }
+  ];
+
+  // Elements
   const video = document.getElementById('cam');
   const overlay = document.getElementById('overlay');
   const octx = overlay.getContext('2d');
   const startScreen = document.getElementById('startScreen');
-  const startBtn = document.getElementById('startBtn');
-  const startLogBtn = document.getElementById('startLogBtn');
   const errBox = document.getElementById('errBox');
   const statusPill = document.getElementById('statusPill');
   const lightPill = document.getElementById('lightPill');
   const guideFrame = document.getElementById('guideFrame');
   const hudCard = document.getElementById('hudCard');
   const candList = document.getElementById('candList');
-  const hudTip = document.getElementById('hudTip');
+  const hudTell = document.getElementById('hudTell');
   const sensSlider = document.getElementById('sensSlider');
   const sensVal = document.getElementById('sensVal');
-  const freezeBtn = document.getElementById('freezeBtn');
   const frameBtn = document.getElementById('frameBtn');
   const torchBtn = document.getElementById('torchBtn');
-  const guideBtn = document.getElementById('guideBtn');
-  const openCheckBtn = document.getElementById('openCheckBtn');
-  const closeGuideBtn = document.getElementById('closeGuideBtn');
-  const guideModal = document.getElementById('guideModal');
-  const logBtn = document.getElementById('logBtn');
   const logCount = document.getElementById('logCount');
-  const closeLogBtn = document.getElementById('closeLogBtn');
-  const logModal = document.getElementById('logModal');
-  const logList = document.getElementById('logList');
-  const saveLogBtn = document.getElementById('saveLogBtn');
+  const hubModal = document.getElementById('hubModal');
+  const dictSearch = document.getElementById('dictSearch');
+  const dictList = document.getElementById('dictList');
+  const wizList = document.getElementById('wizList');
+  const wizCount = document.getElementById('wizCount');
   const saveModal = document.getElementById('saveModal');
-  const closeSaveBtn = document.getElementById('closeSaveBtn');
   const savePreview = document.getElementById('savePreview');
   const saveCandidateText = document.getElementById('saveCandidateText');
   const saveSimText = document.getElementById('saveSimText');
   const saveMemo = document.getElementById('saveMemo');
-  const gpsBtn = document.getElementById('gpsBtn');
   const gpsText = document.getElementById('gpsText');
-  const downloadPngBtn = document.getElementById('downloadPngBtn');
-  const confirmSaveBtn = document.getElementById('confirmSaveBtn');
-  const exportLogBtn = document.getElementById('exportLogBtn');
+  const logModal = document.getElementById('logModal');
+  const logList = document.getElementById('logList');
   const toastEl = document.getElementById('toast');
 
   const sampleCanvas = document.createElement('canvas');
   const sctx = sampleCanvas.getContext('2d', { willReadFrequently: true });
 
   let stream = null, track = null, torchOn = false;
-  let filter = 'all';
-  let showFrame = true;
-  let frozen = false;
-  let lastRun = 0;
-  let lastTopCandidates = [];
-  let pendingSnapshot = null; // { thumbUrl, fullCanvas, label, sim, color, gps }
+  let filter = 'all', showFrame = true, frozen = false, lastRun = 0;
+  let lastTopCandidates = [], pendingSnapshot = null;
+  const wizState = { color: 'any', mag: 'any', hard: 'any', luster: 'any' };
 
   function toast(msg) {
-    toastEl.textContent = msg;
-    toastEl.classList.add('show');
-    clearTimeout(toast._t);
-    toast._t = setTimeout(() => toastEl.classList.remove('show'), 2200);
+    toastEl.textContent = msg; toastEl.classList.add('show');
+    clearTimeout(toast._t); toast._t = setTimeout(() => toastEl.classList.remove('show'), 2200);
   }
-
-  function showError(msg) {
-    errBox.style.display = 'block';
-    errBox.textContent = msg;
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
   }
-
   function loadLogs() {
-    try { return JSON.parse(localStorage.getItem(LOG_KEY) || '[]'); }
-    catch { return []; }
+    try {
+      const v3 = JSON.parse(localStorage.getItem(LOG_KEY) || 'null');
+      if (v3) return v3;
+      const v2 = JSON.parse(localStorage.getItem('gem_scanner_v2_logs') || '[]');
+      return v2;
+    } catch { return []; }
   }
   function saveLogs(logs) {
     localStorage.setItem(LOG_KEY, JSON.stringify(logs));
     logCount.textContent = String(logs.length);
   }
 
+  function renderSpecCards(items, target) {
+    if (!items.length) {
+      target.innerHTML = '<div class="log-empty">조건에 딱 맞는 항목이 없어요. 필터를 하나 풀어 보세요!</div>';
+      return;
+    }
+    target.innerHTML = items.map(s => `
+      <div class="spec-item">
+        <div class="spec-top">
+          <span class="swatch" style="background:${s.color};"></span>
+          <span class="spec-name">${escapeHtml(s.name)}</span>
+          <span class="spec-grp">${s.group === 'metal' ? '금속' : '원석/돌'}</span>
+        </div>
+        <div class="spec-meta">경도 ${escapeHtml(s.mohs)} · 비중 ${escapeHtml(s.sg)} · 자석 ${s.mag === 'yes' ? '반응' : '비반응'}</div>
+        <div class="spec-desc">${escapeHtml(s.desc)}</div>
+        <div class="spec-lookalike">⚡ ${escapeHtml(s.tell)}</div>
+        <div class="spec-kr">🇰🇷 ${escapeHtml(s.kr)}</div>
+      </div>
+    `).join('');
+  }
+
+  function updateDict() {
+    const q = dictSearch.value.trim().toLowerCase();
+    const list = q ? KR_DB.filter(s => `${s.name} ${s.desc} ${s.tell} ${s.kr}`.toLowerCase().includes(q)) : KR_DB;
+    renderSpecCards(list, dictList);
+  }
+
+  function updateWiz() {
+    const list = KR_DB.filter(s => {
+      if (wizState.color !== 'any' && !s.colors.includes(wizState.color)) return false;
+      if (wizState.mag !== 'any' && s.mag !== wizState.mag) return false;
+      if (wizState.hard !== 'any' && s.hard !== wizState.hard) return false;
+      if (wizState.luster !== 'any' && s.luster !== wizState.luster) return false;
+      return true;
+    });
+    wizCount.textContent = `조건에 맞는 한국 후보 ${list.length}종`;
+    renderSpecCards(list, wizList);
+  }
+
+  function openHub(tab) {
+    document.querySelectorAll('[data-htab]').forEach(b => b.classList.toggle('active', b.dataset.htab === tab));
+    document.getElementById('htab-dict').style.display = tab === 'dict' ? 'flex' : 'none';
+    document.getElementById('htab-wiz').style.display = tab === 'wiz' ? 'flex' : 'none';
+    if (tab === 'dict') updateDict();
+    else updateWiz();
+    hubModal.classList.add('open');
+  }
+
   function rgbToHsv(r, g, b) {
-    const max = Math.max(r, g, b), min = Math.min(r, g, b);
-    const d = max - min;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
     let h = 0;
     if (d !== 0) {
       if (max === r) h = ((g - b) / d) % 6;
       else if (max === g) h = (b - r) / d + 2;
       else h = (r - g) / d + 4;
-      h *= 60;
-      if (h < 0) h += 360;
+      h *= 60; if (h < 0) h += 360;
     }
     return { h, s: max === 0 ? 0 : d / max, v: max };
   }
 
   function classifyPatch(h, s, v, dL) {
     if (h >= 34 && h <= 58 && s >= 0.34 && v >= 0.40 && dL >= 0.08) {
-      const sim = Math.min(96, Math.round(60 + s * 26 + Math.max(0, dL) * 40));
-      return { group: 'metal', label: '금/황동', color: '#FACC15', sim, tip: '그늘에서도 부드러운 황금빛이면 금, 각지고 부서지면 황철석 가능성' };
+      return { group:'metal', label:'금/황동', color:'#FACC15', sim: Math.min(96, Math.round(60 + s * 26 + dL * 40)), tell:'황철석 주의: 각지고 망치에 부서지며 흑녹색 줄이 남으면 황철석!' };
     }
     if (h >= 12 && h < 34 && s >= 0.30 && v >= 0.28 && dL >= 0.07) {
-      const sim = Math.min(92, Math.round(54 + s * 28 + Math.max(0, dL) * 35));
-      return { group: 'metal', label: '구리/청동', color: '#EA580C', sim, tip: '적갈·동색 금속 광택. 자석에 안 붙는지·청록 녹 유무 확인' };
+      return { group:'metal', label:'구리/청동', color:'#EA580C', sim: Math.min(92, Math.round(54 + s * 28 + dL * 35)), tell:'녹슨 철 구별: 자석에 안 붙는지 먼저 확인하세요.' };
     }
     if (s <= 0.18 && v >= 0.78 && dL >= 0.14) {
-      const sim = Math.min(94, Math.round(55 + (1 - s) * 18 + dL * 45));
-      return { group: 'metal', label: '은/백금/철', color: '#F8FAFC', sim, tip: '날카로운 무채색 금속 반사 (물기·알루미늄 조각 주의)' };
+      return { group:'metal', label:'은/백금/철', color:'#F8FAFC', sim: Math.min(94, Math.round(55 + (1 - s) * 18 + dL * 45)), tell:'물기·알루미늄 주의: 자석에 붙으면 철·니켈류예요.' };
+    }
+    if (h >= 255 && h <= 305 && s >= 0.22 && v >= 0.28) {
+      return { group:'stone', label:'자수정', color:'#A855F7', sim: Math.min(91, Math.round(52 + s * 28 + Math.max(0, dL) * 28)), tell:'보라 유리 주의: 기포가 보이고 가벼우면 인공 유리!' };
     }
     if (h >= 85 && h <= 168 && s >= 0.18 && s <= 0.70 && v >= 0.20 && v <= 0.78) {
-      const sim = Math.min(90, Math.round(52 + s * 24 + Math.max(0, dL) * 30));
-      return { group: 'stone', label: '옥/녹색 돌', color: '#34D399', sim, tip: '기름 같은 반투명 녹색 질감인지, 유리병·이끼인지 확인' };
+      return { group:'stone', label:'옥/녹색 돌', color:'#34D399', sim: Math.min(90, Math.round(52 + s * 24 + Math.max(0, dL) * 30)), tell:'깨진 유리병·이끼 제외! 매끈한 기름 광택과 무게감 확인.' };
     }
     if (s <= 0.24 && v >= 0.62 && dL >= 0.07) {
-      const sim = Math.min(88, Math.round(50 + (1 - s) * 18 + dL * 32));
-      return { group: 'stone', label: '석영/수정 돌', color: '#CBD5E1', sim, tip: '희고 반투명한 돌. 빛을 비추면 속이 은은하게 밝아져요' };
+      return { group:'stone', label:'석영/수정 돌', color:'#CBD5E1', sim: Math.min(88, Math.round(50 + (1 - s) * 18 + dL * 32)), tell:'국내 가장 흔한 돌! 유리를 긁으면 진짜 석영·수정이에요.' };
     }
     if (s <= 0.30 && v >= 0.28 && dL >= 0.09) {
-      const sim = Math.min(82, Math.round(46 + dL * 38));
-      return { group: 'stone', label: '화강암/운모', color: '#94A3B8', sim, tip: '암석 표면의 결정 알갱이(운모·장석) 반사일 가능성이 높아요' };
+      return { group:'stone', label:'화강암/운모', color:'#94A3B8', sim: Math.min(82, Math.round(46 + dL * 38)), tell:'손톱으로 비늘처럼 떨어지는 반짝임은 운모예요.' };
     }
     return null;
   }
@@ -526,7 +618,8 @@
   async function startCamera() {
     errBox.style.display = 'none';
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      showError('이 환경에서는 실시간 카메라가 지원되지 않아요. Chrome에서 HTTPS 주소로 열어 주세요.');
+      errBox.style.display = 'block';
+      errBox.textContent = '이 환경은 실시간 카메라를 지원하지 않아요. Chrome에서 HTTPS 주소로 열어 주세요.';
       return;
     }
     try {
@@ -541,7 +634,8 @@
       statusPill.textContent = '탐색 중';
       loop(0);
     } catch (e) {
-      showError('카메라를 열 수 없었어요: ' + (e && e.message ? e.message : String(e)));
+      errBox.style.display = 'block';
+      errBox.textContent = '카메라를 열 수 없었어요: ' + (e && e.message ? e.message : String(e));
     }
   }
 
@@ -550,85 +644,59 @@
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const w = Math.max(1, Math.round(rect.width * dpr));
     const h = Math.max(1, Math.round(rect.height * dpr));
-    if (overlay.width !== w || overlay.height !== h) {
-      overlay.width = w; overlay.height = h;
-    }
+    if (overlay.width !== w || overlay.height !== h) { overlay.width = w; overlay.height = h; }
   }
 
   function detectAndDraw() {
     if (!video.videoWidth || !video.videoHeight) return;
     resizeOverlay();
-
-    const sw = 96;
-    const sh = Math.max(54, Math.round(sw * (video.videoHeight / video.videoWidth)));
+    const sw = 96, sh = Math.max(54, Math.round(sw * (video.videoHeight / video.videoWidth)));
     sampleCanvas.width = sw; sampleCanvas.height = sh;
     sctx.drawImage(video, 0, 0, sw, sh);
     const data = sctx.getImageData(0, 0, sw, sh).data;
 
-    const luma = new Float32Array(sw * sh);
-    const sat = new Float32Array(sw * sh);
-    const hue = new Float32Array(sw * sh);
-    const val = new Float32Array(sw * sh);
+    const luma = new Float32Array(sw * sh), sat = new Float32Array(sw * sh);
+    const hue = new Float32Array(sw * sh), val = new Float32Array(sw * sh);
     let sumS = 0, sumL = 0;
 
     for (let i = 0; i < sw * sh; i++) {
-      const r = data[i * 4] / 255;
-      const g = data[i * 4 + 1] / 255;
-      const b = data[i * 4 + 2] / 255;
+      const r = data[i * 4] / 255, g = data[i * 4 + 1] / 255, b = data[i * 4 + 2] / 255;
       const hsv = rgbToHsv(r, g, b);
       luma[i] = 0.2126 * r + 0.7152 * g + 0.0722 * b;
       hue[i] = hsv.h; sat[i] = hsv.s; val[i] = hsv.v;
       sumS += hsv.s; sumL += luma[i];
     }
 
-    const avgS = sumS / (sw * sh);
-    const avgL = sumL / (sw * sh);
-
-    // Ambient lighting warning badge
-    if (avgL < 0.22) {
-      lightPill.textContent = '어두움 · 플래시';
-      lightPill.className = 'light-pill show dark';
-    } else if (avgL > 0.84) {
-      lightPill.textContent = '빛 강함 · 각도 조절';
-      lightPill.className = 'light-pill show bright';
-    } else {
-      lightPill.className = 'light-pill';
-    }
+    const avgS = sumS / (sw * sh), avgL = sumL / (sw * sh);
+    if (avgL < 0.22) { lightPill.textContent = '어두움·플래시'; lightPill.className = 'light-pill show dark'; }
+    else if (avgL > 0.84) { lightPill.textContent = '빛 강함·각도'; lightPill.className = 'light-pill show bright'; }
+    else { lightPill.className = 'light-pill'; }
 
     const sens = Number(sensSlider.value);
-    const glintMinL = 0.95 - sens * 0.011;
-    const glintDelta = 0.34 - sens * 0.011;
-    const colorMinS = Math.max(0.32, 0.62 - sens * 0.020);
-    const colorDelta = 0.26 - sens * 0.010;
+    const glintMinL = 0.95 - sens * 0.011, glintDelta = 0.34 - sens * 0.011;
+    const colorMinS = Math.max(0.32, 0.62 - sens * 0.020), colorDelta = 0.26 - sens * 0.010;
 
     const scored = [];
     for (let y = 2; y < sh - 2; y++) {
       for (let x = 2; x < sw - 2; x++) {
         const idx = y * sw + x;
         let localL = 0, localS = 0;
-        for (let dy = -2; dy <= 2; dy++) {
-          for (let dx = -2; dx <= 2; dx++) {
-            const ni = (y + dy) * sw + (x + dx);
-            localL += luma[ni]; localS += sat[ni];
-          }
+        for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+          const ni = (y + dy) * sw + (x + dx);
+          localL += luma[ni]; localS += sat[ni];
         }
         localL /= 25; localS /= 25;
-        const dL = luma[idx] - localL;
-        const dS = sat[idx] - localS;
-
+        const dL = luma[idx] - localL, dS = sat[idx] - localS;
         const gScore = (luma[idx] > glintMinL && dL > glintDelta) ? (luma[idx] + dL * 2) : 0;
         const cScore = (sat[idx] > Math.max(colorMinS, avgS + 0.12) && dS > colorDelta) ? (sat[idx] + dS * 2) : 0;
-        let score = Math.max(gScore, cScore);
+        const score = Math.max(gScore, cScore);
         if (score <= 0) continue;
 
         const cls = classifyPatch(hue[idx], sat[idx], val[idx], dL);
-        if (!cls) continue;
-        if (filter !== 'all' && cls.group !== filter) continue;
+        if (!cls || (filter !== 'all' && cls.group !== filter)) continue;
 
         const nx = (x + 0.5) / sw, ny = (y + 0.5) / sh;
-        // Slight weight boost for targets inside the center guide area
-        const dist = Math.hypot(nx - 0.5, ny - 0.44);
-        const boost = dist < 0.28 ? 1.15 : 1.0;
+        const boost = Math.hypot(nx - 0.5, ny - 0.43) < 0.28 ? 1.15 : 1.0;
         scored.push({ nx, ny, score: score * boost, cls });
       }
     }
@@ -637,54 +705,39 @@
     const picked = [];
     for (const s of scored) {
       if (picked.length >= 6) break;
-      if (!picked.some(p => Math.hypot(p.nx - s.nx, p.ny - s.ny) < 0.11)) {
-        picked.push(s);
-      }
+      if (!picked.some(p => Math.hypot(p.nx - s.nx, p.ny - s.ny) < 0.11)) picked.push(s);
     }
 
-    // Aggregate top 3 unique labels for side-by-side comparison HUD
-    const bestByLabel = new Map();
+    const best = new Map();
     for (const s of picked) {
-      const prev = bestByLabel.get(s.cls.label);
-      if (!prev || s.cls.sim > prev.sim) bestByLabel.set(s.cls.label, s.cls);
+      const prev = best.get(s.cls.label);
+      if (!prev || s.cls.sim > prev.sim) best.set(s.cls.label, s.cls);
     }
-    const top3 = Array.from(bestByLabel.values()).sort((a, b) => b.sim - a.sim).slice(0, 3);
+    const top3 = Array.from(best.values()).sort((a, b) => b.sim - a.sim).slice(0, 3);
     lastTopCandidates = top3;
 
     const W = overlay.width, H = overlay.height;
     octx.clearRect(0, 0, W, H);
-    const vAspect = video.videoWidth / video.videoHeight;
-    const cAspect = W / H;
+    const vAspect = video.videoWidth / video.videoHeight, cAspect = W / H;
     let drawW = W, drawH = H, offX = 0, offY = 0;
     if (vAspect > cAspect) { drawW = H * vAspect; offX = (W - drawW) / 2; }
     else { drawH = W / vAspect; offY = (H - drawH) / 2; }
 
-    picked.forEach((pt) => {
-      const px = offX + pt.nx * drawW;
-      const py = offY + pt.ny * drawH;
+    picked.forEach(pt => {
+      const px = offX + pt.nx * drawW, py = offY + pt.ny * drawH;
       const r = Math.max(22, Math.min(W, H) * 0.052);
       octx.save();
-      octx.beginPath();
-      octx.arc(px, py, r, 0, Math.PI * 2);
-      octx.lineWidth = 4;
-      octx.strokeStyle = pt.cls.color;
-      octx.setLineDash([10, 6]);
-      octx.stroke();
-
+      octx.beginPath(); octx.arc(px, py, r, 0, Math.PI * 2);
+      octx.lineWidth = 4; octx.strokeStyle = pt.cls.color; octx.setLineDash([10, 6]); octx.stroke();
       octx.setLineDash([]);
       const text = `${pt.cls.label} ${pt.cls.sim}%`;
       octx.font = '700 20px system-ui, sans-serif';
       const tw = octx.measureText(text).width + 18;
       const bx = Math.max(8, Math.min(W - tw - 8, px - tw / 2));
       const by = Math.max(12, py - r - 36);
-      octx.fillStyle = 'rgba(10,12,18,0.82)';
-      octx.fillRect(bx, by, tw, 28);
-      octx.strokeStyle = pt.cls.color;
-      octx.lineWidth = 2;
-      octx.strokeRect(bx, by, tw, 28);
-      octx.fillStyle = pt.cls.color;
-      octx.textAlign = 'center';
-      octx.textBaseline = 'middle';
+      octx.fillStyle = 'rgba(10,12,18,0.84)'; octx.fillRect(bx, by, tw, 28);
+      octx.strokeStyle = pt.cls.color; octx.lineWidth = 2; octx.strokeRect(bx, by, tw, 28);
+      octx.fillStyle = pt.cls.color; octx.textAlign = 'center'; octx.textBaseline = 'middle';
       octx.fillText(text, bx + tw / 2, by + 14);
       octx.restore();
     });
@@ -697,7 +750,7 @@
           <span class="cand-pct" style="color:${c.color};">${c.sim}%</span>
         </div>
       `).join('');
-      hudTip.textContent = top3[0].tip;
+      hudTell.innerHTML = `<b>오탐 1초 구별:</b> ${escapeHtml(top3[0].tell)}`;
       hudCard.classList.add('show');
       statusPill.textContent = `${picked.length}곳 감지`;
     } else {
@@ -707,44 +760,27 @@
   }
 
   function loop(ts) {
-    if (!frozen && ts - lastRun > 150) {
-      lastRun = ts;
-      detectAndDraw();
-    }
+    if (!frozen && ts - lastRun > 150) { lastRun = ts; detectAndDraw(); }
     requestAnimationFrame(loop);
-  }
-
-  function openGuideTab(tab) {
-    document.querySelectorAll('[data-gtab]').forEach(b => b.classList.toggle('active', b.dataset.gtab === tab));
-    document.getElementById('gtab-spec').style.display = tab === 'spec' ? 'flex' : 'none';
-    document.getElementById('gtab-check').style.display = tab === 'check' ? 'flex' : 'none';
-    guideModal.classList.add('open');
   }
 
   function captureFrameForSave() {
     if (!video.videoWidth) { toast('먼저 카메라를 켜 주세요!'); return; }
-    const fullCanvas = document.createElement('canvas');
-    fullCanvas.width = video.videoWidth; fullCanvas.height = video.videoHeight;
-    const fctx = fullCanvas.getContext('2d');
-    fctx.drawImage(video, 0, 0, fullCanvas.width, fullCanvas.height);
-    fctx.drawImage(overlay, 0, 0, fullCanvas.width, fullCanvas.height);
-
-    const maxW = 360;
-    const ratio = Math.min(1, maxW / fullCanvas.width);
+    const fc = document.createElement('canvas');
+    fc.width = video.videoWidth; fc.height = video.videoHeight;
+    const fctx = fc.getContext('2d');
+    fctx.drawImage(video, 0, 0, fc.width, fc.height);
+    fctx.drawImage(overlay, 0, 0, fc.width, fc.height);
+    const ratio = Math.min(1, 360 / fc.width);
     const tc = document.createElement('canvas');
-    tc.width = Math.round(fullCanvas.width * ratio);
-    tc.height = Math.round(fullCanvas.height * ratio);
-    tc.getContext('2d').drawImage(fullCanvas, 0, 0, tc.width, tc.height);
-    const thumbUrl = tc.toDataURL('image/jpeg', 0.72);
-
-    const top = lastTopCandidates[0] || { label: '미감지 표본', sim: 0, color: '#94A3B8' };
-    pendingSnapshot = { thumbUrl, fullCanvas, label: top.label, sim: top.sim, color: top.color, gps: null };
-    savePreview.src = thumbUrl;
-    saveCandidateText.textContent = `후보: ${top.label}`;
-    saveCandidateText.style.color = top.color;
+    tc.width = Math.round(fc.width * ratio); tc.height = Math.round(fc.height * ratio);
+    tc.getContext('2d').drawImage(fc, 0, 0, tc.width, tc.height);
+    const top = lastTopCandidates[0] || { label:'직접 기록', sim:0, color:'#94A3B8' };
+    pendingSnapshot = { thumbUrl: tc.toDataURL('image/jpeg', 0.72), fullCanvas: fc, label: top.label, sim: top.sim, color: top.color, gps: null };
+    savePreview.src = pendingSnapshot.thumbUrl;
+    saveCandidateText.textContent = `후보: ${top.label}`; saveCandidateText.style.color = top.color;
     saveSimText.textContent = top.sim ? `유사도 ${top.sim}%` : '직접 기록';
-    saveMemo.value = '';
-    gpsText.textContent = '위치: 아직 기록 안 함 (선택)';
+    saveMemo.value = ''; gpsText.textContent = '위치: 아직 기록 안 함 (선택)';
     saveModal.classList.add('open');
   }
 
@@ -753,46 +789,54 @@
     document.getElementById('statTotal').textContent = String(logs.length);
     document.getElementById('statOk').textContent = String(logs.filter(l => l.feedback === 'ok').length);
     document.getElementById('statBad').textContent = String(logs.filter(l => l.feedback === 'bad').length);
-
     if (!logs.length) {
-      logList.innerHTML = '<div class="log-empty">아직 기록된 발견이 없어요.<br>야외에서 돌·금속을 비추고 <b>기록하기</b>를 눌러 테스트 결과를 모아 보세요!</div>';
+      logList.innerHTML = '<div class="log-empty">아직 기록이 없어요.<br>야외에서 돌을 비추고 <b>기록하기</b>를 눌러 나만의 채집 도감을 쌓아 보세요!</div>';
       return;
     }
-    logList.innerHTML = logs.map(item => {
-      const fb = item.feedback || '';
-      const gpsHtml = item.gps ? `<div class="log-gps">📍 ${item.gps.lat.toFixed(5)}, ${item.gps.lng.toFixed(5)}</div>` : '';
-      const memoHtml = item.memo ? `<div class="log-memo">${escapeHtml(item.memo)}</div>` : '';
-      return `
-        <div class="log-item" data-id="${item.id}">
-          <img class="log-thumb" src="${item.thumb}" alt="발견 사진">
-          <div class="log-body">
-            <div class="log-top">
-              <span class="log-label" style="color:${item.color || '#F5F7FA'};">${escapeHtml(item.label)} ${item.sim ? item.sim + '%' : ''}</span>
-              <span class="log-date">${escapeHtml(item.time)}</span>
-            </div>
-            ${memoHtml}
-            ${gpsHtml}
-            <div class="log-actions">
-              <button class="fb-btn ${fb === 'ok' ? 'sel-ok' : ''}" data-fb="ok" type="button">맞음</button>
-              <button class="fb-btn ${fb === 'bad' ? 'sel-bad' : ''}" data-fb="bad" type="button">오탐</button>
-              <button class="fb-btn ${fb === 'idk' ? 'sel-idk' : ''}" data-fb="idk" type="button">모름</button>
-              <button class="del-btn" data-del="1" type="button">삭제</button>
-            </div>
+    logList.innerHTML = logs.map(item => `
+      <div class="log-item" data-id="${item.id}">
+        <img class="log-thumb" src="${item.thumb}" alt="발견 사진">
+        <div class="log-body">
+          <div class="log-top">
+            <span class="log-label" style="color:${item.color || '#F5F7FA'};">${escapeHtml(item.label)} ${item.sim ? item.sim + '%' : ''}</span>
+            <span class="log-date">${escapeHtml(item.time)}</span>
+          </div>
+          ${item.memo ? `<div class="log-memo">${escapeHtml(item.memo)}</div>` : ''}
+          ${item.gps ? `<div class="log-gps">📍 ${item.gps.lat.toFixed(5)}, ${item.gps.lng.toFixed(5)}</div>` : ''}
+          <div class="log-actions">
+            <button class="fb-btn ${item.feedback === 'ok' ? 'sel-ok' : ''}" data-fb="ok" type="button">맞음</button>
+            <button class="fb-btn ${item.feedback === 'bad' ? 'sel-bad' : ''}" data-fb="bad" type="button">오탐</button>
+            <button class="fb-btn ${item.feedback === 'idk' ? 'sel-idk' : ''}" data-fb="idk" type="button">모름</button>
+            <button class="del-btn" data-del="1" type="button">삭제</button>
           </div>
         </div>
-      `;
-    }).join('');
-  }
-
-  function escapeHtml(str) {
-    return String(str).replace(/[&<>"']/g, s => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[s]));
+      </div>
+    `).join('');
   }
 
   // Events
-  startBtn.addEventListener('click', startCamera);
-  startLogBtn.addEventListener('click', () => { renderLogs(); logModal.classList.add('open'); });
-  sensSlider.addEventListener('input', () => { sensVal.textContent = sensSlider.value; if (frozen) detectAndDraw(); });
+  document.getElementById('startBtn').addEventListener('click', startCamera);
+  document.getElementById('startWizBtn').addEventListener('click', () => openHub('wiz'));
+  document.getElementById('startLogBtn').addEventListener('click', () => { renderLogs(); logModal.classList.add('open'); });
+  document.getElementById('wizBtn').addEventListener('click', () => openHub('wiz'));
+  document.getElementById('openWizBtn').addEventListener('click', () => openHub('wiz'));
+  document.getElementById('guideBtn').addEventListener('click', () => openHub('dict'));
+  document.getElementById('closeHubBtn').addEventListener('click', () => hubModal.classList.remove('open'));
+  hubModal.addEventListener('click', e => { if (e.target === hubModal) hubModal.classList.remove('open'); });
+  document.querySelectorAll('[data-htab]').forEach(btn => btn.addEventListener('click', () => openHub(btn.dataset.htab)));
+  dictSearch.addEventListener('input', updateDict);
 
+  document.querySelectorAll('.wiz-opts').forEach(row => {
+    row.addEventListener('click', e => {
+      const b = e.target.closest('.wiz-chip');
+      if (!b) return;
+      row.querySelectorAll('.wiz-chip').forEach(c => c.classList.toggle('active', c === b));
+      wizState[row.dataset.wkey] = b.dataset.val;
+      updateWiz();
+    });
+  });
+
+  sensSlider.addEventListener('input', () => { sensVal.textContent = sensSlider.value; if (frozen) detectAndDraw(); });
   document.querySelectorAll('[data-filter]').forEach(btn => {
     btn.addEventListener('click', () => {
       filter = btn.dataset.filter;
@@ -800,137 +844,70 @@
       if (frozen) detectAndDraw();
     });
   });
-
   frameBtn.addEventListener('click', () => {
-    showFrame = !showFrame;
-    guideFrame.classList.toggle('hidden', !showFrame);
+    showFrame = !showFrame; guideFrame.classList.toggle('hidden', !showFrame);
     frameBtn.textContent = showFrame ? '가이드 ON' : '가이드 OFF';
     frameBtn.classList.toggle('active', showFrame);
   });
-
-  freezeBtn.addEventListener('click', () => {
-    if (!stream) return;
-    frozen = !frozen;
-    if (frozen) { video.pause(); freezeBtn.textContent = '재생'; statusPill.textContent = '화면 정지'; }
-    else { video.play(); freezeBtn.textContent = '정지'; statusPill.textContent = '탐색 중'; }
-  });
-
   torchBtn.addEventListener('click', async () => {
     if (!track) return;
     const caps = track.getCapabilities ? track.getCapabilities() : {};
-    if (!caps.torch) { toast('이 기기는 플래시 제어를 지원하지 않아요'); return; }
+    if (!caps.torch) { toast('플래시 제어를 지원하지 않는 기기예요'); return; }
     torchOn = !torchOn;
     try {
       await track.applyConstraints({ advanced: [{ torch: torchOn }] });
-      torchBtn.textContent = torchOn ? '플래시 켜짐' : '플래시 꺼짐';
+      torchBtn.textContent = torchOn ? '플래시 ON' : '플래시';
       torchBtn.classList.toggle('active', torchOn);
     } catch { toast('플래시를 켤 수 없었어요'); }
   });
 
-  guideBtn.addEventListener('click', () => openGuideTab('spec'));
-  openCheckBtn.addEventListener('click', () => openGuideTab('check'));
-  closeGuideBtn.addEventListener('click', () => guideModal.classList.remove('open'));
-  guideModal.addEventListener('click', e => { if (e.target === guideModal) guideModal.classList.remove('open'); });
-  document.querySelectorAll('[data-gtab]').forEach(btn => btn.addEventListener('click', () => openGuideTab(btn.dataset.gtab)));
-
-  document.querySelectorAll('.self-chk').forEach(chk => {
-    chk.addEventListener('change', () => {
-      const done = document.querySelectorAll('.self-chk:checked').length;
-      const el = document.getElementById('checkResult');
-      if (done === 4) el.textContent = '✅ 4가지 모두 통과! 실제 광물일 가능성이 높아졌어요. (정밀 감정은 전문가 확인)';
-      else el.textContent = `${done}/4 확인 완료 — 남은 항목도 현장에서 점검해 보세요.`;
-    });
-  });
-
-  saveLogBtn.addEventListener('click', captureFrameForSave);
-  closeSaveBtn.addEventListener('click', () => saveModal.classList.remove('open'));
+  document.getElementById('saveLogBtn').addEventListener('click', captureFrameForSave);
+  document.getElementById('closeSaveBtn').addEventListener('click', () => saveModal.classList.remove('open'));
   saveModal.addEventListener('click', e => { if (e.target === saveModal) saveModal.classList.remove('open'); });
-
-  gpsBtn.addEventListener('click', () => {
+  document.getElementById('gpsBtn').addEventListener('click', () => {
     if (!navigator.geolocation) { toast('GPS를 지원하지 않아요'); return; }
     gpsText.textContent = '위치 확인 중…';
     navigator.geolocation.getCurrentPosition(
-      pos => {
-        pendingSnapshot.gps = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-        gpsText.textContent = `📍 ${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`;
-      },
+      pos => { pendingSnapshot.gps = { lat: pos.coords.latitude, lng: pos.coords.longitude }; gpsText.textContent = `📍 ${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`; },
       () => { gpsText.textContent = '위치 권한이 거절됐어요 (생략 가능)'; },
       { enableHighAccuracy: true, timeout: 8000 }
     );
   });
-
-  downloadPngBtn.addEventListener('click', () => {
+  document.getElementById('downloadPngBtn').addEventListener('click', () => {
     if (!pendingSnapshot) return;
-    const a = document.createElement('a');
-    a.download = `gem-field-${Date.now()}.png`;
-    a.href = pendingSnapshot.fullCanvas.toDataURL('image/png');
-    a.click();
+    const a = document.createElement('a'); a.download = `dol-kr-${Date.now()}.png`;
+    a.href = pendingSnapshot.fullCanvas.toDataURL('image/png'); a.click();
     toast('이미지를 저장했어요!');
   });
-
-  confirmSaveBtn.addEventListener('click', () => {
+  document.getElementById('confirmSaveBtn').addEventListener('click', () => {
     if (!pendingSnapshot) return;
     const now = new Date();
     const time = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
     const logs = loadLogs();
-    logs.unshift({
-      id: 'g' + Date.now(),
-      time,
-      label: pendingSnapshot.label,
-      sim: pendingSnapshot.sim,
-      color: pendingSnapshot.color,
-      memo: saveMemo.value.trim(),
-      gps: pendingSnapshot.gps,
-      thumb: pendingSnapshot.thumbUrl,
-      feedback: ''
-    });
-    // Keep up to 40 entries to stay well within localStorage limits
-    saveLogs(logs.slice(0, 40));
-    saveModal.classList.remove('open');
-    toast('내 도감에 기록했어요!');
+    logs.unshift({ id:'g'+Date.now(), time, label:pendingSnapshot.label, sim:pendingSnapshot.sim, color:pendingSnapshot.color, memo:saveMemo.value.trim(), gps:pendingSnapshot.gps, thumb:pendingSnapshot.thumbUrl, feedback:'' });
+    saveLogs(logs.slice(0, 40)); saveModal.classList.remove('open'); toast('내 도감에 기록했어요!');
   });
 
-  logBtn.addEventListener('click', () => { renderLogs(); logModal.classList.add('open'); });
-  closeLogBtn.addEventListener('click', () => logModal.classList.remove('open'));
+  document.getElementById('logBtn').addEventListener('click', () => { renderLogs(); logModal.classList.add('open'); });
+  document.getElementById('closeLogBtn').addEventListener('click', () => logModal.classList.remove('open'));
   logModal.addEventListener('click', e => { if (e.target === logModal) logModal.classList.remove('open'); });
-
   logList.addEventListener('click', e => {
-    const itemEl = e.target.closest('.log-item');
-    if (!itemEl) return;
-    const id = itemEl.dataset.id;
-    const logs = loadLogs();
-    const idx = logs.findIndex(l => l.id === id);
-    if (idx === -1) return;
-
-    const fbBtn = e.target.closest('[data-fb]');
-    if (fbBtn) {
-      logs[idx].feedback = logs[idx].feedback === fbBtn.dataset.fb ? '' : fbBtn.dataset.fb;
-      saveLogs(logs);
-      renderLogs();
-      return;
-    }
-    if (e.target.closest('[data-del]')) {
-      logs.splice(idx, 1);
-      saveLogs(logs);
-      renderLogs();
-      toast('기록을 삭제했어요');
-    }
+    const el = e.target.closest('.log-item'); if (!el) return;
+    const logs = loadLogs(), idx = logs.findIndex(l => l.id === el.dataset.id); if (idx === -1) return;
+    const fb = e.target.closest('[data-fb]');
+    if (fb) { logs[idx].feedback = logs[idx].feedback === fb.dataset.fb ? '' : fb.dataset.fb; saveLogs(logs); renderLogs(); return; }
+    if (e.target.closest('[data-del]')) { logs.splice(idx, 1); saveLogs(logs); renderLogs(); toast('삭제했어요'); }
   });
-
-  exportLogBtn.addEventListener('click', () => {
-    const logs = loadLogs();
-    if (!logs.length) { toast('내보낼 기록이 없어요'); return; }
+  document.getElementById('exportLogBtn').addEventListener('click', () => {
+    const logs = loadLogs(); if (!logs.length) { toast('내보낼 기록이 없어요'); return; }
     const slim = logs.map(({ thumb, ...rest }) => rest);
-    const blob = new Blob([JSON.stringify(slim, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.download = `gem-test-report-${Date.now()}.json`;
-    a.href = URL.createObjectURL(blob);
-    a.click();
-    toast('테스트 결과 JSON을 저장했어요!');
+    const a = document.createElement('a'); a.download = `dol-kr-report-${Date.now()}.json`;
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(slim, null, 2)], { type:'application/json' })); a.click();
+    toast('테스트 결과 JSON 저장 완료!');
   });
 
-  // Init saved count
   logCount.textContent = String(loadLogs().length);
+  updateDict(); updateWiz();
 })();
 </script>
 </body>
